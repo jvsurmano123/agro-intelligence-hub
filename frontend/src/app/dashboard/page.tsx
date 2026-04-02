@@ -81,7 +81,10 @@ export default function DashboardPage() {
                 Adicione sua primeira fazenda para iniciar a análise de viabilidade, 
                 diagnóstico de infraestrutura e simulação de expansão.
               </p>
-              <Button className="bg-[#A3E635] text-[#020617] font-semibold hover:bg-[#8BBD2D]">
+              <Button
+                className="bg-[#A3E635] text-[#020617] font-semibold hover:bg-[#8BBD2D]"
+                onClick={() => router.push('/dashboard/farms/new')}
+              >
                 Cadastrar Nova Fazenda
               </Button>
             </CardContent>
@@ -101,6 +104,17 @@ export default function DashboardPage() {
               </div>
             </CardContent>
           </Card>
+        </div>
+
+        {/* Project Configuration Link */}
+        <div className="text-center">
+          <Button
+            variant="link"
+            className="text-[#A3E635] hover:text-[#8BBD2D]"
+            onClick={() => router.push('/dashboard/projects/demo')}
+          >
+            Configurar Projeto Existente
+          </Button>
         </div>
       </div>
     </div>
