@@ -1,5 +1,6 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends
 from fastapi.middleware.cors import CORSMiddleware
+from app.api.deps import get_current_user
 
 app = FastAPI(title="Agro-Intelligence Hub API", version="0.1.0")
 
@@ -15,3 +16,7 @@ app.add_middleware(
 @app.get("/health")
 def health_check():
     return {"status": "ok", "service": "agro-intelligence-api"}
+
+@app.get("/api/me")
+def get_me(user: dict = Depends(get_current_user)):
+    return {"user": user}
