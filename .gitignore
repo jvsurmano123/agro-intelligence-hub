@@ -1,0 +1,10 @@
+node_modules/
+.env
+.env.local
+.env.*.local
+.next/
+dist/
+__pycache__/
+.pytest_cache/
+poetry.lock
+.venv/
