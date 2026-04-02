@@ -29,3 +29,20 @@ def get_current_user(credentials: HTTPAuthorizationCredentials = Security(securi
         raise HTTPException(status_code=401, detail=f"Token inválido: {str(e)}")
     except Exception as e:
         raise HTTPException(status_code=401, detail=f"Erro de autenticação: {str(e)}")
+
+
+def get_current_consultant(user: dict = Depends(get_current_user)):
+    """Validate that current user has consultant or admin role."""
+    from app.core.supabase_client import get_supabase
+    db = get_supabase()
+    user_id = user.get("sub")
+    if not user_id:
+        raise HTTPException(status_code=401, detail="User ID not found in token")
+
+    profile = db.table("profiles").select("role").eq("id", user_id).single().execute()
+    if not profile.data or profile.data.get("role") not in ("consultant", "admin"):
+        raise HTTPException(
+            status_code=403,
+            detail="Acesso restrito a consultores. Seu perfil não possui permissão de edição de mercado."
+        )
+    return user

@@ -8,3 +8,6 @@ httpx
 psycopg2-binary
 pytest
 pytest-asyncio
+beautifulsoup4
+supabase
+apscheduler
