@@ -6,6 +6,7 @@ import { Outfit } from 'next/font/google'
 import { getCurrentUser, signOut } from '@/lib/supabase/auth'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
+import MarketBar from './components/MarketBar'
 
 const outfit = Outfit({ subsets: ['latin'] })
 
@@ -54,6 +55,14 @@ export default function DashboardPage() {
           >
             Sair da Plataforma
           </Button>
+        </div>
+
+        {/* Market Quotes Bar */}
+        <div className="space-y-2">
+          <h2 className={`${outfit.className} text-sm font-semibold text-slate-400 uppercase tracking-wider`}>
+            Cotações do Dia
+          </h2>
+          <MarketBar />
         </div>
 
         {/* Dashboard Grid Stubs */}
