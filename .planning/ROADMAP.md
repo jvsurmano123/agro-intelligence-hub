@@ -18,13 +18,23 @@ Roadmap detalhado (12 fases) para a construção do Software de Diagnóstico Rur
     - [x] 01-02-PLAN.md — FastAPI backend with Poetry, JWT validation, and protected endpoints
     - [x] 01-03-PLAN.md — Supabase Auth login/register flow with route protection and dashboard
 
-### Phase 2: Módulo de Preços (Commodity API)
-*   **Objetivo:** Automatizar a cotação de Boi, Soja e Milho.
-*   **Entregas:**
-    - Worker Python (FastAPI/Scraper) para dados CEPEA/B3.
-    - Endpoint de consulta de preços históricos e atuais.
-    - Interface de ajuste de base regional (Basis Adjustment).
-*   **Verificação:** Dashboard básico mostrando cotações reais do dia.
+### Phase 2: Market Data Basis (Commodity Basis & Projections) [100%]
+Status: COMPLETED (Wave 1: Backend, Wave 2: Frontend)
+
+- [x] **02-01: Database Schema & Pydantic models**
+  - [x] Create `market_regions`, `market_prices` and `project_market_configs` tables.
+  - [x] Add `role` column to `profiles` (user, consultant, admin).
+  - [x] Seed 13 regional market reference points.
+- [x] **02-02: Backend Services (Scraper & Projections)**
+  - [x] Implement CEPEA Scraper for Boi/Soja/Milho.
+  - [x] Build `MarketService` with projection logic: `P_anchor * Basis * Variations`.
+  - [x] Implement `get_current_consultant` dependency for role-based security.
+  - [x] Create API endpoints for configuration and inheritance.
+- [x] **02-03: Frontend Market UI**
+  - [x] Build `MarketBar` dashboard widget with regional quotes.
+  - [x] Develop `MarketSettings` form with projection grid.
+  - [x] Implement field locking based on consultant role.
+*   **Verificação:** Comparação de resultados com planilhas de referência.
 
 ## Marco 2: O Motor de Cálculo
 

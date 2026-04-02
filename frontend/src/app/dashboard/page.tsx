@@ -6,31 +6,36 @@ import { Outfit } from 'next/font/google'
 import { getCurrentUser, signOut } from '@/lib/supabase/auth'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
+import MarketBar from './components/MarketBar'
+import { fetchAllConfigs } from '@/lib/api/market'
 
 const outfit = Outfit({ subsets: ['latin'] })
 
 export default function DashboardPage() {
   const router = useRouter()
   const [userName, setUserName] = useState<string>('')
+  const [projectId, setProjectId] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    // 1. Get user from Supabase Client (Frontend Auth)
-    getCurrentUser().then(({ user }) => {
+    async function loadDashboard() {
+      const { user } = await getCurrentUser()
       if (user) {
         setUserName(user.user_metadata?.full_name || user.email?.split('@')[0] || 'Consultor')
+
+        // Try to find an existing project config for this user
+        try {
+          const configs = await fetchAllConfigs()
+          if (configs.length > 0) {
+            setProjectId(configs[0].project_id)
+          }
+        } catch {
+          // No configs found or endpoint unavailable — button stays hidden
+        }
       }
       setLoading(false)
-    })
-
-    // 2. Heartbeat to FastAPI to verify Test 8 (Integration)
-    import('@/lib/api').then(({ fetchFromBackend }) => {
-      fetchFromBackend('/api/me').then(data => {
-        console.log('Backend integration verified:', data)
-      }).catch(err => {
-        console.error('Backend connection test failed:', err)
-      })
-    })
+    }
+    loadDashboard()
   }, [])
 
   const handleSignOut = async () => {
@@ -66,6 +71,14 @@ export default function DashboardPage() {
           </Button>
         </div>
 
+        {/* Market Quotes Bar */}
+        <div className="space-y-2">
+          <h2 className={`${outfit.className} text-sm font-semibold text-slate-400 uppercase tracking-wider`}>
+            Cotações do Dia
+          </h2>
+          <MarketBar />
+        </div>
+
         {/* Dashboard Grid Stubs */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <Card className="bg-[#0F172A] border-[#064E3B] col-span-1 md:col-span-2">
@@ -82,7 +95,10 @@ export default function DashboardPage() {
                 Adicione sua primeira fazenda para iniciar a análise de viabilidade, 
                 diagnóstico de infraestrutura e simulação de expansão.
               </p>
-              <Button className="bg-[#A3E635] text-[#020617] font-semibold hover:bg-[#8BBD2D]">
+              <Button
+                className="bg-[#A3E635] text-[#020617] font-semibold hover:bg-[#8BBD2D]"
+                onClick={() => router.push('/dashboard/farms/new')}
+              >
                 Cadastrar Nova Fazenda
               </Button>
             </CardContent>
@@ -102,6 +118,19 @@ export default function DashboardPage() {
               </div>
             </CardContent>
           </Card>
+        </div>
+
+        {/* Project Configuration Link */}
+        <div className="text-center">
+          {projectId && (
+            <Button
+              variant="link"
+              className="text-[#A3E635] hover:text-[#8BBD2D]"
+              onClick={() => router.push(`/dashboard/projects/${projectId}`)}
+            >
+              Configurar Projeto Existente
+            </Button>
+          )}
         </div>
       </div>
     </div>

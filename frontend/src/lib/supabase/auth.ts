@@ -29,3 +29,17 @@ export async function getCurrentUser() {
   const { data: { user }, error } = await supabase.auth.getUser()
   return { user, error }
 }
+
+export async function getUserRole(userId: string): Promise<string> {
+  const supabase = createClient()
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('role')
+    .eq('id', userId)
+    .single()
+
+  if (error || !data) {
+    return 'user' // safe default
+  }
+  return data.role || 'user'
+}
