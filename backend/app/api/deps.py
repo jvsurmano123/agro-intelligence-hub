@@ -6,13 +6,24 @@ from app.core.config import settings
 
 security = HTTPBearer()
 
+_jwks_cache = None
+
 def get_jwks():
     """Fetch and cache Supabase JWKS for JWT validation."""
+    global _jwks_cache
+    if _jwks_cache:
+        return _jwks_cache
+        
     if not settings.SUPABASE_URL:
         return {"keys": []}
-    response = requests.get(settings.jwks_url)
-    response.raise_for_status()
-    return response.json()
+    try:
+        response = requests.get(settings.jwks_url)
+        response.raise_for_status()
+        _jwks_cache = response.json()
+        return _jwks_cache
+    except Exception as e:
+        print(f"Erro ao buscar JWKS: {e}")
+        return {"keys": []}
 
 def get_current_user(credentials: HTTPAuthorizationCredentials = Security(security)):
     """Validate Supabase JWT and return user payload."""
@@ -28,7 +39,7 @@ def get_current_user(credentials: HTTPAuthorizationCredentials = Security(securi
             raise HTTPException(status_code=401, detail="Chave (KID) não encontrada no JWKS.")
 
         payload = jwt.decode(
-            token,
+            credentials.credentials,
             key,
             algorithms=["ES256", "RS256"],
             audience=settings.SUPABASE_JWT_AUD,

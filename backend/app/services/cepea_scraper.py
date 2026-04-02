@@ -9,9 +9,9 @@ import logging
 logger = logging.getLogger(__name__)
 
 CEPEA_URLS = {
-    "BOI": "https://cepea.org.br/br/indicador/boi-gordo.aspx",
-    "SOJA": "https://cepea.org.br/br/indicador/soja.aspx",
-    "MILHO": "https://cepea.org.br/br/indicador/milho.aspx",
+    "BOI": "https://www.cepea.esalq.usp.br/br/indicador/boi-gordo.aspx",
+    "SOJA": "https://www.cepea.esalq.usp.br/br/indicador/soja.aspx",
+    "MILHO": "https://www.cepea.esalq.usp.br/br/indicador/milho.aspx",
 }
 
 BROWSER_USER_AGENT = (
