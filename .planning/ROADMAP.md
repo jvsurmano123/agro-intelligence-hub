@@ -5,18 +5,18 @@ Roadmap detalhado (12 fases) para a construção do Software de Diagnóstico Rur
 
 ## Marco 1: Fundação e Dados Reais
 
-### Phase 1: Fundação do Sistema
+### Phase 1: Fundação do Sistema [x]
 *   **Objetivo:** Setup do ambiente, banco de dados e autenticação.
 *   **Entregas:**
-    - Projeto Next.js 15 inicializado.
-    - Conector Supabase e schema SQL (Fazendas, Proprietários).
-    - Módulo de Autenticação (Login/Cadastro).
+    - [x] Projeto Next.js 15 inicializado.
+    - [x] Conector Supabase e schema SQL (Fazendas, Proprietários).
+    - [x] Módulo de Autenticação (Login/Cadastro).
 *   **Verificação:** Login funcional e tabelas de fazenda acessíveis.
 *   **Plans:** 3 plans
 *   Plans:
-    - [ ] 01-01-PLAN.md — Monorepo root + Next.js 15 frontend with Shadcn/UI and Supabase client
-    - [ ] 01-02-PLAN.md — FastAPI backend with Poetry, JWT validation, and protected endpoints
-    - [ ] 01-03-PLAN.md — Supabase Auth login/register flow with route protection and dashboard
+    - [x] 01-01-PLAN.md — Monorepo root + Next.js 15 frontend with Shadcn/UI and Supabase client
+    - [x] 01-02-PLAN.md — FastAPI backend with Poetry, JWT validation, and protected endpoints
+    - [x] 01-03-PLAN.md — Supabase Auth login/register flow with route protection and dashboard
 
 ### Phase 2: Módulo de Preços (Commodity API)
 *   **Objetivo:** Automatizar a cotação de Boi, Soja e Milho.

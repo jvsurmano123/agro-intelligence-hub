@@ -17,11 +17,20 @@ def get_jwks():
 def get_current_user(credentials: HTTPAuthorizationCredentials = Security(security)):
     """Validate Supabase JWT and return user payload."""
     try:
+        token = credentials.credentials
+        header = jwt.get_unverified_header(token)
+        kid = header.get("kid")
+        
         jwks = get_jwks()
+        key = next((k for k in jwks["keys"] if k["kid"] == kid), None)
+        
+        if not key:
+            raise HTTPException(status_code=401, detail="Chave (KID) não encontrada no JWKS.")
+
         payload = jwt.decode(
-            credentials.credentials,
-            jwks,
-            algorithms=["RS256"],
+            token,
+            key,
+            algorithms=["ES256", "RS256"],
             audience=settings.SUPABASE_JWT_AUD,
         )
         return payload

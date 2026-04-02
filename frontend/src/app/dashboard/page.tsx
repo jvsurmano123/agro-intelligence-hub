@@ -15,11 +15,21 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
+    // 1. Get user from Supabase Client (Frontend Auth)
     getCurrentUser().then(({ user }) => {
       if (user) {
         setUserName(user.user_metadata?.full_name || user.email?.split('@')[0] || 'Consultor')
       }
       setLoading(false)
+    })
+
+    // 2. Heartbeat to FastAPI to verify Test 8 (Integration)
+    import('@/lib/api').then(({ fetchFromBackend }) => {
+      fetchFromBackend('/api/me').then(data => {
+        console.log('Backend integration verified:', data)
+      }).catch(err => {
+        console.error('Backend connection test failed:', err)
+      })
     })
   }, [])
 

@@ -6,9 +6,10 @@ import Link from 'next/link'
 import { Outfit } from 'next/font/google'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Label } from "@/components/ui/label"
 import { signUpWithEmail } from '@/lib/supabase/auth'
+import { cn } from '@/lib/utils'
 
 const outfit = Outfit({ subsets: ['latin'] })
 
@@ -80,9 +81,14 @@ export default function RegisterPage() {
                   <p className="text-slate-400 text-sm">
                     Verifique seu e-mail para confirmar o cadastro e acessar o dashboard.
                   </p>
-                  <Button asChild className="w-full bg-[#A3E635] text-[#020617] hover:bg-[#8BBD2D]">
-                    <Link href="/auth/login">Voltar para o Login</Link>
-                  </Button>
+                  <Link 
+                    href="/auth/login" 
+                    className={cn(
+                      buttonVariants({ className: "w-full bg-[#A3E635] text-[#020617] hover:bg-[#8BBD2D] font-semibold" })
+                    )}
+                  >
+                    Voltar para o Login
+                  </Link>
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-4">
