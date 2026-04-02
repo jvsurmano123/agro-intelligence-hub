@@ -32,6 +32,13 @@ def get_latest_prices(
     return svc.get_latest_prices(commodity=commodity.value if commodity else None)
 
 
+@router.get("/config/all", response_model=list[ProjectMarketConfigOut])
+def list_all_configs(user: dict = Depends(get_current_user)):
+    """List all market configs accessible to the current user."""
+    svc = MarketService()
+    return svc.list_all_configs(user_id=user.get("sub"))
+
+
 @router.get("/config/{project_id}", response_model=list[ProjectMarketConfigOut])
 def get_project_config(
     project_id: UUID,
@@ -81,8 +88,7 @@ def get_projections(
 
 
 @router.post("/scrape", response_model=dict)
-def trigger_scrape(user: dict = Depends(get_current_consultant)):
+async def trigger_scrape(user: dict = Depends(get_current_consultant)):
     """Manually trigger CEPEA price scraping. Consultant only."""
-    import asyncio
-    results = asyncio.run(scrape_cepea_prices())
+    results = await scrape_cepea_prices()
     return {"status": "completed", "results": results}

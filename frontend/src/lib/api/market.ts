@@ -25,8 +25,19 @@ async function fetchWithAuth(path: string, options: RequestInit = {}) {
   }
 
   if (!response.ok) {
-    const error = await response.json().catch(() => ({ detail: 'Network error' }));
-    throw new Error(error.detail || `HTTP ${response.status}`);
+    const errorBody = await response.json().catch(() => ({ detail: 'Network error' }));
+    let message: string;
+    if (typeof errorBody.detail === 'string') {
+      message = errorBody.detail;
+    } else if (Array.isArray(errorBody.detail)) {
+      // FastAPI 422 validation errors: array of {msg, loc, type}
+      message = errorBody.detail.map((e: { msg?: string; message?: string }) => e.msg || e.message || String(e)).join('; ');
+    } else if (errorBody.message) {
+      message = errorBody.message;
+    } else {
+      message = `HTTP ${response.status}`;
+    }
+    throw new Error(message);
   }
 
   return response.json();
@@ -104,6 +115,10 @@ export async function saveProjectConfig(config: {
     method: 'POST',
     body: JSON.stringify(config),
   });
+}
+
+export async function fetchAllConfigs(): Promise<ProjectMarketConfig[]> {
+  return fetchWithAuth('/api/market/config/all');
 }
 
 export async function fetchProjections(

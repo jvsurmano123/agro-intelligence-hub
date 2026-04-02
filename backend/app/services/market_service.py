@@ -61,6 +61,18 @@ class MarketService:
             .execute())
         return [ProjectMarketConfigOut(**r) for r in (resp.data or [])]
 
+    def list_all_configs(self, user_id: str | None = None) -> list[ProjectMarketConfigOut]:
+        """List all market configs accessible to the current user.
+
+        Since project ownership is not fully implemented until Phase 3,
+        returns all configs as a simple list. Later this will filter by user ownership.
+        """
+        resp = (self.db.table("project_market_configs")
+            .select("*")
+            .order("created_at", desc=True)
+            .execute())
+        return [ProjectMarketConfigOut(**r) for r in (resp.data or [])]
+
     def save_project_config(self, config: ProjectMarketConfigCreate, user_id: str) -> ProjectMarketConfigOut:
         data = config.model_dump(mode="json")
         data["created_by"] = user_id

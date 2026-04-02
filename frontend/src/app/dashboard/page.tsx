@@ -7,21 +7,35 @@ import { getCurrentUser, signOut } from '@/lib/supabase/auth'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 import MarketBar from './components/MarketBar'
+import { fetchAllConfigs } from '@/lib/api/market'
 
 const outfit = Outfit({ subsets: ['latin'] })
 
 export default function DashboardPage() {
   const router = useRouter()
   const [userName, setUserName] = useState<string>('')
+  const [projectId, setProjectId] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    getCurrentUser().then(({ user }) => {
+    async function loadDashboard() {
+      const { user } = await getCurrentUser()
       if (user) {
         setUserName(user.user_metadata?.full_name || user.email?.split('@')[0] || 'Consultor')
+
+        // Try to find an existing project config for this user
+        try {
+          const configs = await fetchAllConfigs()
+          if (configs.length > 0) {
+            setProjectId(configs[0].project_id)
+          }
+        } catch {
+          // No configs found or endpoint unavailable — button stays hidden
+        }
       }
       setLoading(false)
-    })
+    }
+    loadDashboard()
   }, [])
 
   const handleSignOut = async () => {
@@ -108,13 +122,15 @@ export default function DashboardPage() {
 
         {/* Project Configuration Link */}
         <div className="text-center">
-          <Button
-            variant="link"
-            className="text-[#A3E635] hover:text-[#8BBD2D]"
-            onClick={() => router.push('/dashboard/projects/demo')}
-          >
-            Configurar Projeto Existente
-          </Button>
+          {projectId && (
+            <Button
+              variant="link"
+              className="text-[#A3E635] hover:text-[#8BBD2D]"
+              onClick={() => router.push(`/dashboard/projects/${projectId}`)}
+            >
+              Configurar Projeto Existente
+            </Button>
+          )}
         </div>
       </div>
     </div>
