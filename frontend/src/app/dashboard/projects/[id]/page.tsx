@@ -3,7 +3,7 @@
 import { use, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Outfit } from 'next/font/google'
-import { getCurrentUser } from '@/lib/supabase/auth'
+import { getCurrentUser, getUserRole } from '@/lib/supabase/auth'
 import { Button } from '@/components/ui/button'
 import MarketSettings from './components/MarketSettings'
 
@@ -20,14 +20,15 @@ export default function ProjectSettingsPage({
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    getCurrentUser().then(({ user }) => {
+    async function loadUserRole() {
+      const { user } = await getCurrentUser()
       if (user) {
-        // Default role from user metadata or fallback to 'user'
-        const role = user.user_metadata?.role || user.app_metadata?.role || 'user'
+        const role = await getUserRole(user.id)
         setUserRole(role)
       }
       setLoading(false)
-    }).catch(() => {
+    }
+    loadUserRole().catch(() => {
       setLoading(false)
     })
   }, [])

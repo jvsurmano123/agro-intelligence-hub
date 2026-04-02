@@ -27,3 +27,16 @@ def health_check():
 @app.get("/api/me")
 def get_me(user: dict = Depends(get_current_user)):
     return {"user": user}
+
+
+@app.get("/api/me/profile")
+def get_my_profile(user: dict = Depends(get_current_user)):
+    from app.core.supabase_client import get_supabase
+    db = get_supabase()
+    user_id = user.get("sub")
+    profile = db.table("profiles").select("id, role").eq("id", user_id).single().execute()
+    return {
+        "id": user_id,
+        "email": user.get("email"),
+        "role": profile.data.get("role", "user") if profile.data else "user"
+    }
