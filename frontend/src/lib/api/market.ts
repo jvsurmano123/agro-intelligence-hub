@@ -14,10 +14,15 @@ async function fetchWithAuth(path: string, options: RequestInit = {}) {
     headers['Authorization'] = `Bearer ${session.access_token}`;
   }
 
-  const response = await fetch(`${API_URL}${path}`, {
-    ...options,
-    headers,
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}${path}`, {
+      ...options,
+      headers,
+    });
+  } catch (networkError) {
+    throw new Error('Servidor indisponivel. Verifique se o backend esta em execucao.');
+  }
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({ detail: 'Network error' }));

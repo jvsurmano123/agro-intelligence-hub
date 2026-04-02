@@ -44,7 +44,7 @@ export default function MarketBar() {
     return (
       <div className="rounded-xl border border-slate-800 bg-[#0F172A]/80 p-4">
         <p className="text-sm text-slate-500">
-          {error ? `Erro ao carregar cotações: ${error}` : 'Cotações indisponíveis — execute o scraper para atualizar.'}
+          {error || 'Cotações indisponíveis — execute o scraper para atualizar.'}
         </p>
       </div>
     )
