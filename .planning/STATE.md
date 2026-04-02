@@ -31,9 +31,10 @@ Memória persistente do desenvolvimento do software de Diagnóstico Rural.
 - **Configuração:** Modo Interativo, Granularidade Detalhada (12 phases), Execução Paralela e Git Tracking ativados.
 - **IA:** Ativado uso de Pesquisador, Verificador de Plano e Validador de Entrega.
 - **02-04:** Backend startup usa bash script (start.sh) ao inves de npm --prefix, pois backend e Python puro sem package.json.
+- **02-05:** React.use() para unwrap de async params no Next.js 16; projectId usado como farmId placeholder ate API de fazendas no Phase 3.
 
 ## Ultima Sessao
-- **Parou em:** Completed 02-04-PLAN.md (Fix Backend Startup for npm run dev)
+- **Parou em:** Completed 02-05-PLAN.md (Dashboard Navigation Fix)
 - **Data:** 2026-04-02
 
 ---
