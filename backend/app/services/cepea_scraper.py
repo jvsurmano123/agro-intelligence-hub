@@ -1,4 +1,6 @@
 import httpx
+import asyncio
+import re
 from bs4 import BeautifulSoup
 from datetime import date, datetime
 from app.core.supabase_client import get_supabase
@@ -7,10 +9,16 @@ import logging
 logger = logging.getLogger(__name__)
 
 CEPEA_URLS = {
-    "BOI": "https://www.cepea.esalq.usp.br/br/indicador/boi-gordo.aspx",
-    "SOJA": "https://www.cepea.esalq.usp.br/br/indicador/soja.aspx",
-    "MILHO": "https://www.cepea.esalq.usp.br/br/indicador/milho.aspx",
+    "BOI": "https://cepea.org.br/br/indicador/boi-gordo.aspx",
+    "SOJA": "https://cepea.org.br/br/indicador/soja.aspx",
+    "MILHO": "https://cepea.org.br/br/indicador/milho.aspx",
 }
+
+BROWSER_USER_AGENT = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+    "AppleWebKit/537.36 (KHTML, like Gecko) "
+    "Chrome/120.0.0.0 Safari/537.36"
+)
 
 
 async def scrape_cepea_prices() -> dict:
@@ -28,9 +36,9 @@ async def scrape_cepea_prices() -> dict:
 
     for commodity_type, url in CEPEA_URLS.items():
         try:
-            async with httpx.AsyncClient(timeout=30.0) as client:
+            async with httpx.AsyncClient(timeout=30.0, follow_redirects=True) as client:
                 response = await client.get(url, headers={
-                    "User-Agent": "Mozilla/5.0 (compatible; AgroIntelBot/1.0)"
+                    "User-Agent": BROWSER_USER_AGENT
                 })
                 response.raise_for_status()
 
@@ -43,6 +51,7 @@ async def scrape_cepea_prices() -> dict:
                 continue
 
             price_value = _parse_brl_price(price_text)
+            logger.info(f"Scraped {commodity_type}: R$ {price_value} from {url}")
             today = date.today().isoformat()
 
             # Save for each region of this commodity type
@@ -68,27 +77,127 @@ async def scrape_cepea_prices() -> dict:
 
 
 def _extract_indicator_price(soup: BeautifulSoup) -> str | None:
-    """Extract the main indicator price value from CEPEA page."""
-    # CEPEA typically has the indicator in a span with specific class
-    indicator = soup.find("span", class_="value")
-    if indicator:
-        return indicator.get_text(strip=True)
-    # Fallback: look for table-based layout
-    tables = soup.find_all("table")
-    for table in tables:
-        rows = table.find_all("tr")
-        for row in rows:
-            cells = row.find_all("td")
-            if len(cells) >= 2:
-                # First cell with a number-like pattern
-                text = cells[-1].get_text(strip=True)
-                if any(c.isdigit() for c in text):
-                    return text
+    """Extract the main indicator price value from CEPEA page.
+
+    The CEPEA indicator pages use tables with id "imagenet-indicador*" where:
+    - Cell 0: date (DD/MM/YYYY)
+    - Cell 1: price in BRL (Brazilian format, e.g. "358,90")
+    - Cell 2-3: percentage variations
+    - Cell 4: USD equivalent
+
+    Tries multiple selectors in order of specificity:
+    1. table#imagenet-indicador* td[1] — primary indicator table, second cell
+    2. table#imagenet-indicador* — scan for R$ or Brazilian number pattern
+    3. table.tabela-indicador td — class-based fallback
+    4. div.indicador-valor — div-based fallback
+    5. Generic regex scan of all text nodes for R$ or Brazilian number pattern
+    """
+    brl_pattern = re.compile(r"R\$\s*[\d.,]+")
+    # Brazilian number: digits with optional dot thousands separator and comma decimal
+    brazilian_number = re.compile(r"^[\d.]+,\d{2}$")
+
+    # Strategy 1: table with id "imagenet-indicador*" — second cell is the price
+    indicator_tables = soup.find_all("table", id=re.compile(r"imagenet-indicador"))
+    for table in indicator_tables:
+        cells = table.find_all("td")
+        if len(cells) >= 2:
+            # Cell at index 1 is the BRL price
+            price_cell = cells[1].get_text(strip=True)
+            if brazilian_number.match(price_cell):
+                return price_cell
+
+    # Strategy 2: scan imagenet tables for R$ pattern
+    for table in indicator_tables:
+        cells = table.find_all("td")
+        for cell in cells:
+            text = cell.get_text(strip=True)
+            if brl_pattern.search(text):
+                return text
+
+    # Strategy 3: table with class "tabela-indicador"
+    class_tables = soup.find_all("table", class_="tabela-indicador")
+    for table in class_tables:
+        cells = table.find_all("td")
+        for cell in cells:
+            text = cell.get_text(strip=True)
+            if brl_pattern.search(text):
+                return text
+
+    # Strategy 4: div with class "indicador-valor"
+    div_valor = soup.find("div", class_="indicador-valor")
+    if div_valor:
+        text = div_valor.get_text(strip=True)
+        if brl_pattern.search(text):
+            return text
+
+    # Strategy 5: generic regex scan of all text nodes
+    all_text = soup.get_text(separator="\n")
+    for line in all_text.split("\n"):
+        line = line.strip()
+        match = brl_pattern.search(line)
+        if match:
+            price_str = match.group()
+            if re.search(r"\d", price_str):
+                return line
+
+    return None
+
+
+def _extract_date(soup: BeautifulSoup) -> str | None:
+    """Extract the quote date from the CEPEA indicator page.
+
+    Looks for date patterns like DD/MM/YYYY near the indicator table.
+    Returns ISO format date string or None.
+    """
+    date_pattern = re.compile(r"(\d{2}/\d{2}/\d{4})")
+    indicator_tables = soup.find_all("table", id=re.compile(r"imagenet-indicador"))
+    for table in indicator_tables:
+        text = table.get_text(separator=" ")
+        match = date_pattern.search(text)
+        if match:
+            parts = match.group(1).split("/")
+            return f"{parts[2]}-{parts[1]}-{parts[0]}"
+
+    # Fallback: scan page text for date near price
+    all_text = soup.get_text(separator="\n")
+    for line in all_text.split("\n"):
+        match = date_pattern.search(line.strip())
+        if match:
+            parts = match.group(1).split("/")
+            return f"{parts[2]}-{parts[1]}-{parts[0]}"
+
     return None
 
 
 def _parse_brl_price(text: str) -> float:
-    """Parse Brazilian price format '1.234,56' to float 1234.56."""
-    cleaned = text.replace("R$", "").replace(" ", "").strip()
-    cleaned = cleaned.replace(".", "").replace(",", ".")
+    """Parse Brazilian price format to float.
+
+    Handles formats like:
+    - "358,90" (bare Brazilian number from CEPEA tables)
+    - "R$ 1.234,56" (with prefix)
+    - "R$ 2.567,89 por saca" (with extra text)
+    """
+    # Try R$ prefix first
+    match = re.search(r"R\$\s*([\d.,]+)", text)
+    if match:
+        price_str = match.group(1)
+    else:
+        # Extract Brazilian number pattern: digits.digits,digits
+        match = re.search(r"([\d.]+,\d{2})", text)
+        if match:
+            price_str = match.group(1)
+        else:
+            # Last resort: strip non-numeric (except . and ,)
+            price_str = re.sub(r"[^\d.,]", "", text)
+
+    # Convert Brazilian format: remove thousands separator (.), swap decimal (,) -> (.)
+    cleaned = price_str.replace(".", "").replace(",", ".")
     return float(cleaned)
+
+
+if __name__ == "__main__":
+    # Configuração básica de log para teste manual
+    logging.basicConfig(level=logging.INFO)
+    print("Iniciando coleta CEPEA...")
+    asyncio.run(scrape_cepea_prices())
+    print("Coleta finalizada.")
