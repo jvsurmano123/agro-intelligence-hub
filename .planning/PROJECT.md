@@ -35,7 +35,7 @@ O setor agropecuário carece de ferramentas que integrem rapidamente dados produ
 | Decisão | Racional | Resultado |
 |----------|-----------|-----------|
 | **Foco em Simulador de Viabilidade** | Diferenciação de ERPs comuns que focam no passado. O sistema foca no futuro (decisão). | — Pendente |
-| **Integração de APIs de Preço** | Reduz o erro de preenchimento manual e garante realismo nos cálculos. | — Pendente |
+| **Integração de APIs de Preço** | Reduz o erro de preenchimento manual e garante realismo nos cálculos. | Validated in Phase 2: CEPEA scraper, MarketService, MarketBar widget |
 | **Multi-Atividade Simultânea** | Reflete a realidade das fazendas brasileiras que combinam boi e grão. | — Pendente |
 
 ## Evolução
@@ -48,4 +48,4 @@ Este documento será atualizado a cada transição de fase e conclusão de marco
 3. Decisões a registrar? -> Adicionar em Key Decisions.
 
 ---
-*Atualizado em: 01 de Abril de 2026 após inicialização do projeto*
+*Atualizado em: 02 de Abril de 2026 — Phase 2 gap closure complete, all UAT issues resolved*
