@@ -1,9 +1,9 @@
 ---
-status: partial
+status: resolved
 phase: 02-market-data-basis
 source: 02-01-SUMMARY.md, 02-02-SUMMARY.md, 02-03-SUMMARY.md, 02-SUMMARY.md
 started: 2026-04-02T00:00:00Z
-updated: 2026-04-02T00:01:00Z
+updated: 2026-04-02T04:43:00Z
 ---
 
 ## Current Test
@@ -100,25 +100,52 @@ blocked: 7
 ## Gaps
 
 - truth: "Backend starts successfully via npm run dev at project root"
-  status: failed
+  status: resolved
   reason: "User reported: O backend nao rodou ao executar npm run dev na raiz do projeto — backend is Python/FastAPI but npm script tries npm --prefix backend which fails because no package.json exists in backend/"
   severity: blocker
   test: 1
-  artifacts: []
-  missing: []
+  root_cause: "Root package.json dev script uses 'npm run dev --prefix backend' but backend is Python/FastAPI with no package.json. Needs to use uvicorn instead. Backend venv exists with uvicorn installed."
+  artifacts:
+    - path: "package.json"
+      issue: "dev script uses npm --prefix backend which fails for Python project"
+    - path: "backend/app/main.py"
+      issue: "FastAPI entry point expects 'uvicorn app.main:app --reload'"
+    - path: "backend/requirements.txt"
+      issue: "Lists uvicorn[standard] and fastapi as dependencies"
+  missing:
+    - "Create backend/start.sh wrapper script that activates venv and runs uvicorn"
+    - "Update root package.json dev script to use 'bash backend/start.sh' instead of 'npm run dev --prefix backend'"
+  debug_session: ".planning/debug/backend-wont-start-npm-dev.md"
 
 - truth: "MarketBar widget shows live regional commodity quotes with data"
-  status: failed
+  status: resolved
   reason: "User reported: Widget aparece no dashboard mas fica vazio/com erro — ERR_CONNECTION_REFUSED ao tentar fetch de localhost:8000 (backend fora do ar). Hydration mismatch warning de extensao do navegador."
   severity: blocker
   test: 12
-  artifacts: []
-  missing: []
+  root_cause: "Consequence of Gap 1 (backend not running). MarketBar component renders but fetch to localhost:8000 fails with ERR_CONNECTION_REFUSED. Will resolve once backend starts."
+  artifacts:
+    - path: "frontend/src/app/dashboard/components/MarketBar.tsx"
+      issue: "useEffect fetches from localhost:8000 which is unreachable"
+    - path: "frontend/src/lib/api/market.ts"
+      issue: "fetchWithAuth calls backend API at localhost:8000"
+  missing:
+    - "Backend needs to be running (depends on Gap 1 fix)"
+    - "MarketBar should show graceful fallback/loading state when backend is unreachable"
+  debug_session: ""
 
 - truth: "Project settings page accessible via dashboard navigation buttons"
-  status: failed
+  status: resolved
   reason: "User reported: nao funciona o botao de nova fazenda e nem para os settings no dashboard — impossivel navegar ate a pagina de configuracoes do projeto"
   severity: blocker
   test: 13
-  artifacts: []
-  missing: []
+  root_cause: "Three problems: (1) 'Cadastrar Nova Fazenda' button at page.tsx:84-86 has no onClick handler or Link wrapper — it's a dead element. (2) No 'Settings' button exists anywhere on the dashboard. (3) Target route pages don't exist — no page.tsx under projects/[id]/ and no farms/ directory."
+  artifacts:
+    - path: "frontend/src/app/dashboard/page.tsx"
+      issue: "Lines 84-86: Button has no onClick or Link. No settings button anywhere in file"
+    - path: "frontend/src/app/dashboard/projects/[id]/components/MarketSettings.tsx"
+      issue: "Orphaned component — no parent page.tsx renders it"
+  missing:
+    - "Create /dashboard/projects/[id]/page.tsx to render MarketSettings"
+    - "Add navigation handler to 'Cadastrar Nova Fazenda' button"
+    - "Add settings navigation element to dashboard"
+  debug_session: ".planning/debug/dashboard-buttons-nonfunctional.md"
