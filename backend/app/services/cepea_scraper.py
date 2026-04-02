@@ -195,9 +195,31 @@ def _parse_brl_price(text: str) -> float:
     return float(cleaned)
 
 
+async def clean_fake_test_data() -> int:
+    """Remove fake test data from market_prices table.
+
+    Deletes rows where price_brl = 1234.56 (the fake test value).
+    Returns the count of deleted rows.
+    """
+    supabase = get_supabase()
+    try:
+        result = supabase.table("market_prices").delete().eq("price_brl", 1234.56).execute()
+        deleted = len(result.data) if result.data else 0
+        if deleted > 0:
+            logger.info(f"Cleaned {deleted} fake test row(s) with price_brl=1234.56")
+        return deleted
+    except Exception as e:
+        logger.error(f"Failed to clean fake test data: {e}")
+        return 0
+
+
 if __name__ == "__main__":
     # Configuração básica de log para teste manual
     logging.basicConfig(level=logging.INFO)
     print("Iniciando coleta CEPEA...")
     asyncio.run(scrape_cepea_prices())
+    print("Limpando dados falsos de teste...")
+    deleted = asyncio.run(clean_fake_test_data())
+    if deleted:
+        print(f"Removidas {deleted} linha(s) falsa(s).")
     print("Coleta finalizada.")
