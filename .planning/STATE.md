@@ -3,12 +3,12 @@ gsd_state_version: 1.0
 milestone: v1.0
 milestone_name: milestone
 status: Executing Phase 02
-last_updated: "2026-04-02T12:19:28Z"
+last_updated: "2026-04-02T12:26:49.972Z"
 progress:
   total_phases: 12
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 11
-  completed_plans: 10
+  completed_plans: 11
 ---
 
 # Estado do Projeto (State)
@@ -52,10 +52,11 @@ Memória persistente do desenvolvimento do software de Diagnóstico Rural.
 - **02-05:** React.use() para unwrap de async params no Next.js 16; projectId usado como farmId placeholder ate API de fazendas no Phase 3.
 - **02-06:** fetchWithAuth catches network errors with Portuguese user-friendly message; MarketBar renders clean error without technical prefix.
 - **02-08:** fetchWithAuth extracts FastAPI 422 array detail into readable messages; getUserRole queries profiles table (not JWT metadata); dashboard hides project link when no configs exist.
+- **02-07:** cepea.org.br (bare, no www) is the working CEPEA domain; www.cepea.org.br returns 403 (Cloudflare); cepea.esalq.usp.br redirects to blocked www domain. CEPEA tables use bare Brazilian numbers without R$ prefix.
 
 ## Ultima Sessao
 
-- **Parou em:** Completed 02-08-PLAN.md (Fix Frontend Navigation, Error Display, and Role Resolution)
+- **Parou em:** Completed 02-07-PLAN.md (Fix CEPEA Scraper + Add Scheduler)
 - **Data:** 2026-04-02
 
 ---
