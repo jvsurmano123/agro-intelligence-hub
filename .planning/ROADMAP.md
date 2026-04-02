@@ -5,15 +5,20 @@ Roadmap detalhado (12 fases) para a construção do Software de Diagnóstico Rur
 
 ## Marco 1: Fundação e Dados Reais
 
-### Fase 1: Fundação do Sistema
+### Phase 1: Fundação do Sistema
 *   **Objetivo:** Setup do ambiente, banco de dados e autenticação.
 *   **Entregas:**
     - Projeto Next.js 15 inicializado.
     - Conector Supabase e schema SQL (Fazendas, Proprietários).
     - Módulo de Autenticação (Login/Cadastro).
 *   **Verificação:** Login funcional e tabelas de fazenda acessíveis.
+*   **Plans:** 3 plans
+*   Plans:
+    - [ ] 01-01-PLAN.md — Monorepo root + Next.js 15 frontend with Shadcn/UI and Supabase client
+    - [ ] 01-02-PLAN.md — FastAPI backend with Poetry, JWT validation, and protected endpoints
+    - [ ] 01-03-PLAN.md — Supabase Auth login/register flow with route protection and dashboard
 
-### Fase 2: Módulo de Preços (Commodity API)
+### Phase 2: Módulo de Preços (Commodity API)
 *   **Objetivo:** Automatizar a cotação de Boi, Soja e Milho.
 *   **Entregas:**
     - Worker Python (FastAPI/Scraper) para dados CEPEA/B3.
@@ -23,14 +28,14 @@ Roadmap detalhado (12 fases) para a construção do Software de Diagnóstico Rur
 
 ## Marco 2: O Motor de Cálculo
 
-### Fase 3: Calculadora Financeira (v1 - Base)
+### Phase 3: Calculadora Financeira (v1 - Base)
 *   **Objetivo:** Implementar fórmulas de VPL e TIR para uma única atividade inicial.
 *   **Entregas:**
     - Motor financeiro em Python (numpy-financial).
     - Geração de DRE e Fluxo de Caixa simplificado (10 anos).
 *   **Verificação:** Comparação de resultados com planilhas de referência.
 
-### Fase 4: Especialização Pecuária
+### Phase 4: Especialização Pecuária
 *   **Objetivo:** Simulação de gado (Corte, Recria, Engorda).
 *   **Entregas:**
     - Modelagem de carga animal (UA/ha) e lotação.
@@ -38,14 +43,14 @@ Roadmap detalhado (12 fases) para a construção do Software de Diagnóstico Rur
     - Custos de reforma de pasto.
 *   **Verificação:** Simulação de ciclo de pecuária com rentabilidade calculada.
 
-### Fase 5: Especialização Agrícola (Milho/Soja)
+### Phase 5: Especialização Agrícola (Milho/Soja)
 *   **Objetivo:** Simulação de lavouras de grãos.
 *   **Entregas:**
     - Calculadora de custo de produção por hectare.
     - Modelagem de produtividade (Yield) por safra/safrinha.
 *   **Verificação:** Projeção de safra de soja/milho integrada ao fluxo de caixa.
 
-### Fase 6: Integração Multi-Atividade (v2)
+### Phase 6: Integração Multi-Atividade (v2)
 *   **Objetivo:** Unificar Pecuária e Agricultura no mesmo fluxo.
 *   **Entregas:**
     - Fluxo de Caixa consolidado (MIX total).
@@ -54,21 +59,21 @@ Roadmap detalhado (12 fases) para a construção do Software de Diagnóstico Rur
 
 ## Marco 3: Inteligência e Automação
 
-### Fase 7: Motor de Otimização (IA/MILP)
+### Phase 7: Motor de Otimização (IA/MILP)
 *   **Objetivo:** IA sugerindo a melhor alocação de atividades.
 *   **Entregas:**
     - Algoritmo de otimização (PuLP) integrado ao backend.
     - Funcionalidade: "Dado R$ X, qual o melhor cenário de lucro?"
 *   **Verificação:** Sugestões coerentes de mix baseadas em restrições.
 
-### Fase 8: Extração Doc-to-Data (OCR/IA)
+### Phase 8: Extração Doc-to-Data (OCR/IA)
 *   **Objetivo:** Automatizar o preenchimento de dados geográficos.
 *   **Entregas:**
     - Módulo de upload para Matrículas e CAR.
     - Processamento via Gemini/GPT-4o para extrair áreas úteis e reservas.
 *   **Verificação:** Dados extraídos preenchendo automaticamente o formulário.
 
-### Fase 9: Insights Narrativos (IA)
+### Phase 9: Insights Narrativos (IA)
 *   **Objetivo:** Traduzir números em recomendações de texto.
 *   **Entregas:**
     - Geração de texto analítico resumindo a viabilidade do cenário.
@@ -77,21 +82,21 @@ Roadmap detalhado (12 fases) para a construção do Software de Diagnóstico Rur
 
 ## Marco 4: Entrega Premium
 
-### Fase 10: Dashboard de Sensibilidade e Estresse
+### Phase 10: Dashboard de Sensibilidade e Estresse
 *   **Objetivo:** Visualização avançada de riscos.
 *   **Entregas:**
     - Matriz de sensibilidade (Preço vs. Custo).
     - Gráficos de cenários Comparativos (Otimista vs. Pessimista).
 *   **Verificação:** Impactos de variações de mercado visíveis visualmente.
 
-### Fase 11: Exportação de Relatórios Alpha
+### Phase 11: Exportação de Relatórios Alpha
 *   **Objetivo:** Gerar documentos formatados para investidores.
 *   **Entregas:**
     - Template de PDF profissional contendo todos os indicadores.
     - Resumo executivo e gráficos de alta qualidade.
 *   **Verificação:** PDF exportado pronto para entrega ao cliente final.
 
-### Fase 12: Polimento Final e Lançamento
+### Phase 12: Polimento Final e Lançamento
 *   **Objetivo:** Correções de bugs e UX premium.
 *   **Entregas:**
     - Refatoração de UI/UX baseada em feedback de teste.
